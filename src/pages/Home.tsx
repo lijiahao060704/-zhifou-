@@ -53,12 +53,6 @@ export default function Home() {
             >
               全部
             </Link>
-            <Link
-              to="/ai-chat"
-              className="text-gray-700 hover:text-blue-600 transition-colors whitespace-nowrap font-medium"
-            >
-              AI问答
-            </Link>
             {categories.map((category) => (
               <Link
                 key={category.id}

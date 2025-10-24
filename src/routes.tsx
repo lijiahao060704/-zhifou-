@@ -7,6 +7,7 @@ import OrderDetail from './pages/OrderDetail';
 import MyOrders from './pages/MyOrders';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
+import Publish from './pages/Publish';
 import type { ReactNode } from 'react';
 
 export interface RouteConfig {
@@ -31,6 +32,12 @@ const routes: RouteConfig[] = [
     name: '全部服务',
     path: '/products',
     element: <Products />
+  },
+  {
+    name: '发布',
+    path: '/publish',
+    element: <Publish />,
+    visible: false
   },
   {
     name: '分类商品',
