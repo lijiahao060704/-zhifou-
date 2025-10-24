@@ -14,9 +14,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Loader2 } from "lucide-react";
+import { Progress } from "@/components/ui/progress";
+import { Loader2, Upload, X, Image as ImageIcon } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "miaoda-auth-react";
+import { uploadProductImage, deleteProductImage } from "@/utils/imageUpload";
 
 export default function Publish() {
   const navigate = useNavigate();
@@ -24,6 +26,8 @@ export default function Publish() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState(0);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -47,12 +51,54 @@ export default function Publish() {
     try {
       setLoading(true);
       const cats = await api.getCategories();
-      setCategories(cats);
+      // 过滤掉AI问答分类
+      const filteredCats = cats.filter(cat => cat.slug !== 'ai-qa');
+      setCategories(filteredCats);
     } catch (error) {
       console.error("加载分类失败:", error);
       toast.error("加载分类失败");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setUploading(true);
+      setUploadProgress(0);
+
+      const result = await uploadProductImage(file, (progress) => {
+        setUploadProgress(progress);
+      });
+
+      setFormData({ ...formData, image_url: result.url });
+      
+      if (result.compressed) {
+        toast.success(`图片上传成功！已自动压缩至 ${(result.size / 1024).toFixed(2)} KB`);
+      } else {
+        toast.success("图片上传成功！");
+      }
+    } catch (error) {
+      console.error("图片上传失败:", error);
+      toast.error(error instanceof Error ? error.message : "图片上传失败");
+    } finally {
+      setUploading(false);
+      setUploadProgress(0);
+    }
+  };
+
+  const handleRemoveImage = async () => {
+    if (formData.image_url) {
+      try {
+        await deleteProductImage(formData.image_url);
+        setFormData({ ...formData, image_url: "" });
+        toast.success("图片已删除");
+      } catch (error) {
+        console.error("删除图片失败:", error);
+      }
     }
   };
 
@@ -87,6 +133,8 @@ export default function Publish() {
         category_id: formData.category_id,
         image_url: formData.image_url.trim() || null,
         stock_available: parseInt(formData.stock_available) || 999,
+        stock_total: parseInt(formData.stock_available) || 999,
+        publisher_id: user?.id,
         is_featured: false
       });
 
@@ -174,17 +222,61 @@ export default function Publish() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="image_url">封面图片链接</Label>
-                <Input
-                  id="image_url"
-                  type="url"
-                  placeholder="请输入图片链接（可选）"
-                  value={formData.image_url}
-                  onChange={(e) => setFormData({ ...formData, image_url: e.target.value })}
-                />
-                <p className="text-sm text-gray-500">
-                  如不填写，将使用默认图片
-                </p>
+                <Label>封面图片</Label>
+                {formData.image_url ? (
+                  <div className="relative">
+                    <img
+                      src={formData.image_url}
+                      alt="封面预览"
+                      className="w-full h-48 object-cover rounded-lg border"
+                    />
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="icon"
+                      className="absolute top-2 right-2"
+                      onClick={handleRemoveImage}
+                    >
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-500 transition-colors">
+                    <input
+                      type="file"
+                      id="image-upload"
+                      accept="image/jpeg,image/png,image/gif,image/webp,image/avif"
+                      onChange={handleImageUpload}
+                      disabled={uploading}
+                      className="hidden"
+                    />
+                    <label
+                      htmlFor="image-upload"
+                      className="cursor-pointer flex flex-col items-center gap-2"
+                    >
+                      {uploading ? (
+                        <>
+                          <Loader2 className="h-12 w-12 text-blue-600 animate-spin" />
+                          <p className="text-sm text-gray-600">上传中...</p>
+                          <Progress value={uploadProgress} className="w-full max-w-xs" />
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="h-12 w-12 text-gray-400" />
+                          <p className="text-sm text-gray-600">
+                            点击上传图片或拖拽图片到此处
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            支持 JPEG、PNG、GIF、WEBP、AVIF 格式，最大 1MB
+                          </p>
+                          <p className="text-xs text-gray-500">
+                            超过 1MB 将自动压缩
+                          </p>
+                        </>
+                      )}
+                    </label>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-2">

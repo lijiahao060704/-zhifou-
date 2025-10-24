@@ -43,29 +43,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Category Navigation Bar */}
-      <section className="bg-white border-b">
-        <div className="max-w-7xl mx-auto px-4 py-4">
-          <div className="flex items-center gap-8 overflow-x-auto">
-            <Link
-              to="/products"
-              className="text-gray-700 hover:text-blue-600 transition-colors whitespace-nowrap font-medium"
-            >
-              全部
-            </Link>
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                to={`/category/${category.slug}`}
-                className="text-gray-700 hover:text-blue-600 transition-colors whitespace-nowrap font-medium"
-              >
-                {category.name}
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Hero Banner */}
       <section className="bg-gradient-to-r from-slate-700 via-slate-600 to-slate-500 text-white">
         <div className="max-w-7xl mx-auto px-4 py-32">
@@ -112,7 +89,7 @@ export default function Home() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {featuredProducts.map((product) => (
-              <Card key={product.id} className="hover:shadow-xl transition-shadow duration-300 overflow-hidden">
+              <Card key={product.id} className="hover:shadow-xl transition-shadow duration-300 overflow-hidden flex flex-col h-full">
                 <CardHeader className="p-0">
                   <div className="aspect-video w-full overflow-hidden">
                     <img
@@ -122,9 +99,9 @@ export default function Home() {
                     />
                   </div>
                 </CardHeader>
-                <CardContent className="p-4">
+                <CardContent className="p-4 flex-1 flex flex-col">
                   <CardTitle className="text-base mb-2 line-clamp-1">{product.name}</CardTitle>
-                  <CardDescription className="line-clamp-2 text-sm mb-3">
+                  <CardDescription className="line-clamp-2 text-sm mb-3 flex-1">
                     {product.description || '暂无描述'}
                   </CardDescription>
                   <div className="text-xl font-bold text-red-600">

@@ -2,10 +2,11 @@ import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { api } from "@/db/api";
 import { supabase } from "@/db/supabase";
-import type { SKU } from "@/types/types";
+import type { SKU, Profile } from "@/types/types";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, ShoppingCart } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Loader2, ShoppingCart, MessageCircle, User } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "miaoda-auth-react";
 
@@ -14,8 +15,10 @@ export default function ProductDetail() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [product, setProduct] = useState<SKU | null>(null);
+  const [publisher, setPublisher] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
   const [purchasing, setPurchasing] = useState(false);
+  const [loadingPublisher, setLoadingPublisher] = useState(false);
 
   useEffect(() => {
     loadProduct();
@@ -27,12 +30,41 @@ export default function ProductDetail() {
       if (!skuCode) return;
       const data = await api.getProductBySkuCode(skuCode);
       setProduct(data);
+      
+      // 加载发布人信息
+      if (data?.publisher_id) {
+        loadPublisher(data.publisher_id);
+      }
     } catch (error) {
       console.error("加载商品失败:", error);
       toast.error("加载商品失败，请刷新页面重试");
     } finally {
       setLoading(false);
     }
+  };
+
+  const loadPublisher = async (publisherId: string) => {
+    try {
+      setLoadingPublisher(true);
+      const data = await api.getProfile(publisherId);
+      setPublisher(data);
+    } catch (error) {
+      console.error("加载发布人信息失败:", error);
+    } finally {
+      setLoadingPublisher(false);
+    }
+  };
+
+  const handleConsult = () => {
+    if (!user) {
+      toast.error("请先登录");
+      navigate("/login");
+      return;
+    }
+    
+    // 跳转到AI问答页面
+    navigate("/ai-chat");
+    toast.success("您可以在AI问答中咨询相关问题");
   };
 
   const handlePurchase = async () => {
@@ -111,7 +143,7 @@ export default function ProductDetail() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-50 py-8 px-4">
-      <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl mx-auto space-y-6">
         <Card className="overflow-hidden">
           <div className="grid md:grid-cols-2 gap-8">
             <div className="aspect-square w-full overflow-hidden">
@@ -131,7 +163,7 @@ export default function ProductDetail() {
                   {product.description || '暂无描述'}
                 </p>
               </div>
-              <div className="space-y-4">
+              <div className="space-y-3">
                 <Button
                   size="lg"
                   className="w-full"
@@ -150,12 +182,124 @@ export default function ProductDetail() {
                     </>
                   )}
                 </Button>
+                <Button
+                  size="lg"
+                  variant="outline"
+                  className="w-full"
+                  onClick={handleConsult}
+                >
+                  <MessageCircle className="h-5 w-5 mr-2" />
+                  立即咨询
+                </Button>
                 <div className="text-sm text-gray-500 text-center">
                   购买后将跳转到支付页面
                 </div>
               </div>
             </CardContent>
           </div>
+        </Card>
+
+        {/* 发布人资料卡片 */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <User className="h-5 w-5" />
+              发布人资料
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loadingPublisher ? (
+              <div className="flex items-center justify-center py-8">
+                <Loader2 className="h-6 w-6 animate-spin text-blue-600" />
+              </div>
+            ) : publisher ? (
+              <div className="space-y-4">
+                <div className="flex items-start gap-4">
+                  <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-2xl font-bold">
+                    {publisher.email?.[0]?.toUpperCase() || publisher.phone?.[0] || 'U'}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-1">
+                      {publisher.nickname || publisher.email || publisher.phone || '匿名用户'}
+                    </h3>
+                    <div className="space-y-1 text-sm text-gray-600">
+                      {publisher.email && (
+                        <p>邮箱：{publisher.email}</p>
+                      )}
+                      {publisher.phone && (
+                        <p>电话：{publisher.phone}</p>
+                      )}
+                      {publisher.bio && (
+                        <p className="mt-2 text-gray-700">{publisher.bio}</p>
+                      )}
+                      {!publisher.bio && (
+                        <p className="mt-2 text-gray-500 italic">该用户暂未填写个人简介</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="w-full">
+                      查看完整资料
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent>
+                    <DialogHeader>
+                      <DialogTitle>发布人详细资料</DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-4 py-4">
+                      <div className="flex items-center justify-center">
+                        <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-4xl font-bold">
+                          {publisher.email?.[0]?.toUpperCase() || publisher.phone?.[0] || 'U'}
+                        </div>
+                      </div>
+                      <div className="space-y-3">
+                        <div>
+                          <label className="text-sm font-medium text-gray-500">用户名</label>
+                          <p className="text-base text-gray-900">
+                            {publisher.nickname || publisher.email || publisher.phone || '匿名用户'}
+                          </p>
+                        </div>
+                        {publisher.email && (
+                          <div>
+                            <label className="text-sm font-medium text-gray-500">邮箱</label>
+                            <p className="text-base text-gray-900">{publisher.email}</p>
+                          </div>
+                        )}
+                        {publisher.phone && (
+                          <div>
+                            <label className="text-sm font-medium text-gray-500">电话</label>
+                            <p className="text-base text-gray-900">{publisher.phone}</p>
+                          </div>
+                        )}
+                        <div>
+                          <label className="text-sm font-medium text-gray-500">角色</label>
+                          <p className="text-base text-gray-900">
+                            {publisher.role === 'admin' ? '管理员' : '普通用户'}
+                          </p>
+                        </div>
+                        {publisher.bio && (
+                          <div>
+                            <label className="text-sm font-medium text-gray-500">个人简介</label>
+                            <p className="text-base text-gray-900">{publisher.bio}</p>
+                          </div>
+                        )}
+                        <div>
+                          <label className="text-sm font-medium text-gray-500">注册时间</label>
+                          <p className="text-base text-gray-900">
+                            {new Date(publisher.created_at).toLocaleDateString('zh-CN')}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              </div>
+            ) : (
+              <p className="text-gray-500 text-center py-8">暂无发布人信息</p>
+            )}
+          </CardContent>
         </Card>
       </div>
     </div>

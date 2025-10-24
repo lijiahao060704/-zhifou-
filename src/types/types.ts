@@ -6,6 +6,9 @@ export interface Profile {
   phone: string | null;
   email: string | null;
   role: UserRole;
+  nickname?: string | null;
+  avatar_url?: string | null;
+  bio?: string | null;
   created_at: string;
 }
 
@@ -32,6 +35,7 @@ export interface SKU {
   stock_sold: number;
   is_featured: boolean;
   created_by: string | null;
+  publisher_id?: string | null;
   created_at: string;
   updated_at: string;
 }
