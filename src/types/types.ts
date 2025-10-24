@@ -1,0 +1,57 @@
+export type UserRole = 'user' | 'admin';
+export type OrderStatus = 'pending' | 'paid' | 'shipped' | 'completed' | 'cancelled' | 'refunded';
+
+export interface Profile {
+  id: string;
+  phone: string | null;
+  email: string | null;
+  role: UserRole;
+  created_at: string;
+}
+
+export interface Category {
+  id: string;
+  name: string;
+  slug: string;
+  icon: string | null;
+  description: string | null;
+  created_at: string;
+}
+
+export interface SKU {
+  id: string;
+  sku_code: string;
+  name: string;
+  description: string | null;
+  price: number;
+  image_url: string | null;
+  category_id: string | null;
+  stock_total: number;
+  stock_available: number;
+  stock_reserved: number;
+  stock_sold: number;
+  is_featured: boolean;
+  created_by: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Order {
+  id: string;
+  order_no: string;
+  user_id: string;
+  status: OrderStatus;
+  wechat_pay_url: string | null;
+  sku_code: string | null;
+  quantity: number;
+  total_amount: number;
+  sku_snapshot: SKU;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ChatMessage {
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  id?: string;
+}
