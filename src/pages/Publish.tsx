@@ -279,18 +279,6 @@ export default function Publish() {
                 )}
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="stock">库存数量</Label>
-                <Input
-                  id="stock"
-                  type="number"
-                  min="1"
-                  placeholder="请输入库存数量"
-                  value={formData.stock_available}
-                  onChange={(e) => setFormData({ ...formData, stock_available: e.target.value })}
-                />
-              </div>
-
               <div className="flex gap-4 pt-4">
                 <Button
                   type="submit"
