@@ -19,7 +19,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Package, MessageCircle, ShoppingBag, Loader2, Plus, Trash2, User, Star, Save } from "lucide-react";
+import { Package, MessageCircle, ShoppingBag, Loader2, Plus, Trash2, User, Star, Save, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "miaoda-auth-react";
 
@@ -187,6 +187,54 @@ export default function Profile() {
 
             <Card>
               <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <ShieldCheck className="h-5 w-5 text-blue-500" />
+                  身份认证
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-lg border border-blue-200">
+                  <div className="space-y-4">
+                    <div>
+                      <Label htmlFor="identity_verification" className="text-base font-medium text-gray-700">
+                        认证信息
+                      </Label>
+                      <p className="text-sm text-gray-500 mt-1 mb-3">
+                        请填写您的身份认证信息，例如：身份证号、护照号等（此信息将在商品详情页展示给其他用户）
+                      </p>
+                      <Textarea
+                        id="identity_verification"
+                        placeholder="请填写您的身份认证信息"
+                        value={formData.identity_verification}
+                        onChange={(e) => setFormData({ ...formData, identity_verification: e.target.value })}
+                        rows={3}
+                        className="bg-white"
+                      />
+                    </div>
+                    <Button 
+                      onClick={handleSaveProfile} 
+                      disabled={saving}
+                      className="w-full"
+                    >
+                      {saving ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          保存中...
+                        </>
+                      ) : (
+                        <>
+                          <Save className="mr-2 h-4 w-4" />
+                          保存认证信息
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
                 <CardTitle>编辑个人资料</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
@@ -243,17 +291,6 @@ export default function Profile() {
                     value={formData.experience}
                     onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
                     rows={4}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="identity_verification">身份认证</Label>
-                  <Textarea
-                    id="identity_verification"
-                    placeholder="请填写您的身份认证信息，例如：身份证号、护照号等"
-                    value={formData.identity_verification}
-                    onChange={(e) => setFormData({ ...formData, identity_verification: e.target.value })}
-                    rows={3}
                   />
                 </div>
 
