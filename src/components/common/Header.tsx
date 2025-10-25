@@ -45,6 +45,9 @@ export default function Header() {
             <Link to="/products" className="text-gray-700 hover:text-blue-600 transition-colors">
               全部服务
             </Link>
+            <Link to="/ai-chat" className="text-gray-700 hover:text-blue-600 transition-colors">
+              AI问答
+            </Link>
             {user && (
               <Link to="/publish" className="text-gray-700 hover:text-blue-600 transition-colors">
                 发布

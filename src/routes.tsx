@@ -1,4 +1,5 @@
 import Home from './pages/Home';
+import AIChat from './pages/AIChat';
 import Products from './pages/Products';
 import CategoryProducts from './pages/CategoryProducts';
 import ProductDetail from './pages/ProductDetail';
@@ -24,6 +25,11 @@ const routes: RouteConfig[] = [
     name: '首页',
     path: '/',
     element: <Home />
+  },
+  {
+    name: 'AI问答',
+    path: '/ai-chat',
+    element: <AIChat />
   },
   {
     name: '全部服务',
