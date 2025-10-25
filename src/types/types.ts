@@ -9,6 +9,12 @@ export interface Profile {
   nickname?: string | null;
   avatar_url?: string | null;
   bio?: string | null;
+  credit_score: number;
+  education: string | null;
+  age: number | null;
+  expertise: string | null;
+  certificates: string | null;
+  experience: string | null;
   created_at: string;
 }
 

@@ -6,7 +6,7 @@ import type { SKU, Profile } from "@/types/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Loader2, ShoppingCart, MessageCircle, User } from "lucide-react";
+import { Loader2, ShoppingCart, MessageCircle, User, Star, GraduationCap, Calendar, Award, Briefcase, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "miaoda-auth-react";
 
@@ -261,17 +261,42 @@ export default function ProductDetail() {
                       查看完整资料
                     </Button>
                   </DialogTrigger>
-                  <DialogContent>
+                  <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
                     <DialogHeader>
                       <DialogTitle>发布人详细资料</DialogTitle>
                     </DialogHeader>
-                    <div className="space-y-4 py-4">
+                    <div className="space-y-6 py-4">
                       <div className="flex items-center justify-center">
                         <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-4xl font-bold">
                           {publisher.email?.[0]?.toUpperCase() || publisher.phone?.[0] || 'U'}
                         </div>
                       </div>
+                      
+                      {/* 信用评分 */}
+                      <div className="bg-gradient-to-r from-yellow-50 to-orange-50 p-4 rounded-lg border border-yellow-200">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            <Star className="h-5 w-5 text-yellow-600" />
+                            <span className="text-sm font-medium text-gray-700">信用评分</span>
+                          </div>
+                          <div className="text-2xl font-bold text-yellow-600">
+                            {publisher.credit_score}
+                          </div>
+                        </div>
+                        <div className="mt-2">
+                          <div className="w-full bg-gray-200 rounded-full h-2">
+                            <div 
+                              className="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 rounded-full transition-all"
+                              style={{ width: `${(publisher.credit_score / 1000) * 100}%` }}
+                            />
+                          </div>
+                          <p className="text-xs text-gray-500 mt-1">满分1000分</p>
+                        </div>
+                      </div>
+
+                      {/* 基本信息 */}
                       <div className="space-y-3">
+                        <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">基本信息</h3>
                         <div>
                           <label className="text-sm font-medium text-gray-500">用户名</label>
                           <p className="text-base text-gray-900">
@@ -290,24 +315,74 @@ export default function ProductDetail() {
                             <p className="text-base text-gray-900">{publisher.phone}</p>
                           </div>
                         )}
-                        <div>
-                          <label className="text-sm font-medium text-gray-500">角色</label>
-                          <p className="text-base text-gray-900">
-                            {publisher.role === 'admin' ? '管理员' : '普通用户'}
-                          </p>
-                        </div>
-                        {publisher.bio && (
-                          <div>
-                            <label className="text-sm font-medium text-gray-500">个人简介</label>
-                            <p className="text-base text-gray-900">{publisher.bio}</p>
+                        {publisher.age && (
+                          <div className="flex items-center gap-2">
+                            <Calendar className="h-4 w-4 text-gray-500" />
+                            <div>
+                              <label className="text-sm font-medium text-gray-500">年龄</label>
+                              <p className="text-base text-gray-900">{publisher.age}岁</p>
+                            </div>
                           </div>
                         )}
-                        <div>
-                          <label className="text-sm font-medium text-gray-500">注册时间</label>
-                          <p className="text-base text-gray-900">
-                            {new Date(publisher.created_at).toLocaleDateString('zh-CN')}
-                          </p>
+                      </div>
+
+                      {/* 教育背景 */}
+                      {publisher.education && (
+                        <div className="space-y-2">
+                          <h3 className="text-sm font-semibold text-gray-700 border-b pb-2 flex items-center gap-2">
+                            <GraduationCap className="h-4 w-4" />
+                            教育背景
+                          </h3>
+                          <p className="text-base text-gray-900 whitespace-pre-wrap">{publisher.education}</p>
                         </div>
+                      )}
+
+                      {/* 擅长领域 */}
+                      {publisher.expertise && (
+                        <div className="space-y-2">
+                          <h3 className="text-sm font-semibold text-gray-700 border-b pb-2 flex items-center gap-2">
+                            <Briefcase className="h-4 w-4" />
+                            擅长领域
+                          </h3>
+                          <p className="text-base text-gray-900 whitespace-pre-wrap">{publisher.expertise}</p>
+                        </div>
+                      )}
+
+                      {/* 证书资质 */}
+                      {publisher.certificates && (
+                        <div className="space-y-2">
+                          <h3 className="text-sm font-semibold text-gray-700 border-b pb-2 flex items-center gap-2">
+                            <Award className="h-4 w-4" />
+                            证书资质
+                          </h3>
+                          <p className="text-base text-gray-900 whitespace-pre-wrap">{publisher.certificates}</p>
+                        </div>
+                      )}
+
+                      {/* 工作经历 */}
+                      {publisher.experience && (
+                        <div className="space-y-2">
+                          <h3 className="text-sm font-semibold text-gray-700 border-b pb-2 flex items-center gap-2">
+                            <FileText className="h-4 w-4" />
+                            工作经历
+                          </h3>
+                          <p className="text-base text-gray-900 whitespace-pre-wrap">{publisher.experience}</p>
+                        </div>
+                      )}
+
+                      {/* 个人简介 */}
+                      {publisher.bio && (
+                        <div className="space-y-2">
+                          <h3 className="text-sm font-semibold text-gray-700 border-b pb-2">个人简介</h3>
+                          <p className="text-base text-gray-900 whitespace-pre-wrap">{publisher.bio}</p>
+                        </div>
+                      )}
+
+                      <div className="pt-2 border-t">
+                        <label className="text-sm font-medium text-gray-500">注册时间</label>
+                        <p className="text-base text-gray-900">
+                          {new Date(publisher.created_at).toLocaleDateString('zh-CN')}
+                        </p>
                       </div>
                     </div>
                   </DialogContent>
