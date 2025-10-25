@@ -232,9 +232,17 @@ export default function ProductDetail() {
               <div className="space-y-6">
                 {/* 头像和基本信息 */}
                 <div className="flex items-start gap-4">
-                  <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-3xl font-bold flex-shrink-0">
-                    {publisher.nickname?.[0]?.toUpperCase() || publisher.email?.[0]?.toUpperCase() || publisher.phone?.[0] || 'U'}
-                  </div>
+                  {publisher.avatar_url ? (
+                    <img 
+                      src={publisher.avatar_url} 
+                      alt="用户头像" 
+                      className="w-20 h-20 rounded-full object-cover flex-shrink-0 border-2 border-blue-200"
+                    />
+                  ) : (
+                    <div className="w-20 h-20 rounded-full bg-gradient-to-br from-blue-400 to-indigo-500 flex items-center justify-center text-white text-3xl font-bold flex-shrink-0">
+                      {publisher.nickname?.[0]?.toUpperCase() || publisher.email?.[0]?.toUpperCase() || publisher.phone?.[0] || 'U'}
+                    </div>
+                  )}
                   <div className="flex-1">
                     <h3 className="text-xl font-bold text-gray-900 mb-2">
                       {publisher.nickname || publisher.email || publisher.phone || '匿名用户'}
