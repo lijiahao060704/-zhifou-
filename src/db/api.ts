@@ -149,10 +149,17 @@ export const api = {
   },
 
   async deleteProduct(id: string): Promise<void> {
-    const { error } = await supabase
-      .from("sku")
-      .delete()
-      .eq("id", id);
+    const { error } = await supabase.rpc("soft_delete_product", {
+      product_id: id
+    });
+
+    if (error) throw error;
+  },
+
+  async restoreProduct(id: string): Promise<void> {
+    const { error } = await supabase.rpc("restore_product", {
+      product_id: id
+    });
 
     if (error) throw error;
   },

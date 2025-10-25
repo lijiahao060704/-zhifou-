@@ -43,6 +43,8 @@ export interface SKU {
   is_featured: boolean;
   created_by: string | null;
   publisher_id?: string | null;
+  is_deleted: boolean;
+  deleted_at: string | null;
   created_at: string;
   updated_at: string;
 }
