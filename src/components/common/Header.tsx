@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Search, User, LogOut, Settings, Plus, MessageCircle, Package } from "lucide-react";
+import { Search, User, LogOut, Plus, MessageCircle, Package } from "lucide-react";
 import { useAuth } from "miaoda-auth-react";
 import { useState } from "react";
 import {
@@ -100,12 +100,6 @@ export default function Header() {
                       <Link to="/my-orders" className="cursor-pointer">
                         <Package className="h-4 w-4 mr-2" />
                         我的订单
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuItem asChild>
-                      <Link to="/admin" className="cursor-pointer">
-                        <Settings className="h-4 w-4 mr-2" />
-                        管理后台
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuSeparator />

@@ -5,7 +5,18 @@ import { SKU } from "@/types/types";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Package, MessageCircle, ShoppingBag, Loader2, Plus } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Package, MessageCircle, ShoppingBag, Loader2, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "miaoda-auth-react";
 
@@ -13,6 +24,7 @@ export default function Profile() {
   const { user } = useAuth();
   const [myProducts, setMyProducts] = useState<SKU[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleting, setDeleting] = useState<string | null>(null);
 
   useEffect(() => {
     loadMyProducts();
@@ -28,6 +40,21 @@ export default function Profile() {
       toast.error("加载我的发布失败");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleDeleteProduct = async (productId: string, productName: string) => {
+    try {
+      setDeleting(productId);
+      await api.deleteProduct(productId);
+      toast.success(`已删除商品：${productName}`);
+      // 从列表中移除已删除的商品
+      setMyProducts(myProducts.filter(p => p.id !== productId));
+    } catch (error) {
+      console.error("删除商品失败:", error);
+      toast.error("删除商品失败，请重试");
+    } finally {
+      setDeleting(null);
     }
   };
 
@@ -111,7 +138,7 @@ export default function Profile() {
                       <p className="text-gray-600 text-sm line-clamp-2 mb-4">
                         {product.description || "暂无描述"}
                       </p>
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between mb-4">
                         <span className="text-2xl font-bold text-blue-600">
                           ¥{product.price.toFixed(2)}
                         </span>
@@ -121,10 +148,49 @@ export default function Profile() {
                           </Button>
                         </Link>
                       </div>
-                      <div className="mt-4 text-sm text-gray-500">
+                      <div className="mb-4 text-sm text-gray-500">
                         <p>库存：{product.stock_available}</p>
                         <p>已售：{product.stock_sold}</p>
                       </div>
+                      <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                          <Button 
+                            variant="destructive" 
+                            size="sm" 
+                            className="w-full"
+                            disabled={deleting === product.id}
+                          >
+                            {deleting === product.id ? (
+                              <>
+                                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                                删除中...
+                              </>
+                            ) : (
+                              <>
+                                <Trash2 className="h-4 w-4 mr-2" />
+                                删除商品
+                              </>
+                            )}
+                          </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                          <AlertDialogHeader>
+                            <AlertDialogTitle>确认删除商品？</AlertDialogTitle>
+                            <AlertDialogDescription>
+                              您确定要删除商品「{product.name}」吗？此操作无法撤销。
+                            </AlertDialogDescription>
+                          </AlertDialogHeader>
+                          <AlertDialogFooter>
+                            <AlertDialogCancel>取消</AlertDialogCancel>
+                            <AlertDialogAction
+                              onClick={() => handleDeleteProduct(product.id, product.name)}
+                              className="bg-red-600 hover:bg-red-700"
+                            >
+                              确认删除
+                            </AlertDialogAction>
+                          </AlertDialogFooter>
+                        </AlertDialogContent>
+                      </AlertDialog>
                     </CardContent>
                   </Card>
                 ))}
