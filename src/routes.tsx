@@ -8,6 +8,9 @@ import MyOrders from './pages/MyOrders';
 import Admin from './pages/Admin';
 import Login from './pages/Login';
 import Publish from './pages/Publish';
+import Profile from './pages/Profile';
+import Conversations from './pages/Conversations';
+import ConversationDetail from './pages/ConversationDetail';
 import type { ReactNode } from 'react';
 
 export interface RouteConfig {
@@ -37,6 +40,24 @@ const routes: RouteConfig[] = [
     name: '发布',
     path: '/publish',
     element: <Publish />,
+    visible: false
+  },
+  {
+    name: '个人中心',
+    path: '/profile',
+    element: <Profile />,
+    visible: false
+  },
+  {
+    name: '我的对话',
+    path: '/conversations',
+    element: <Conversations />,
+    visible: false
+  },
+  {
+    name: '对话详情',
+    path: '/conversation/:id',
+    element: <ConversationDetail />,
     visible: false
   },
   {

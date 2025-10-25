@@ -59,3 +59,29 @@ export interface ChatMessage {
   content: string;
   id?: string;
 }
+
+export interface Conversation {
+  id: string;
+  product_id: string;
+  buyer_id: string;
+  seller_id: string;
+  last_message: string | null;
+  last_message_at: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Message {
+  id: string;
+  conversation_id: string;
+  sender_id: string;
+  content: string;
+  is_read: boolean;
+  created_at: string;
+}
+
+export interface ConversationWithDetails extends Conversation {
+  product?: SKU;
+  buyer?: Profile;
+  seller?: Profile;
+}

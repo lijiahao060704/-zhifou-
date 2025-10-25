@@ -55,16 +55,33 @@ export default function ProductDetail() {
     }
   };
 
-  const handleConsult = () => {
+  const handleConsult = async () => {
     if (!user) {
       toast.error("请先登录");
       navigate("/login");
       return;
     }
-    
-    // 跳转到AI问答页面
-    navigate("/ai-chat");
-    toast.success("您可以在AI问答中咨询相关问题");
+
+    if (!product || !product.publisher_id) {
+      toast.error("无法获取发布者信息");
+      return;
+    }
+
+    if (product.publisher_id === user.id) {
+      toast.error("不能与自己对话");
+      return;
+    }
+
+    try {
+      // 创建或获取对话
+      const conversation = await api.getOrCreateConversation(product.id, product.publisher_id);
+      if (conversation) {
+        navigate(`/conversation/${conversation.id}`);
+      }
+    } catch (error) {
+      console.error("创建对话失败:", error);
+      toast.error("创建对话失败，请重试");
+    }
   };
 
   const handlePurchase = async () => {

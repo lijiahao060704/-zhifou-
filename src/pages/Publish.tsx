@@ -116,6 +116,16 @@ export default function Publish() {
       return;
     }
 
+    if (!formData.description.trim()) {
+      toast.error("请输入服务描述");
+      return;
+    }
+
+    if (formData.description.trim().length < 20) {
+      toast.error("服务描述至少需要20个字");
+      return;
+    }
+
     if (!formData.price || parseFloat(formData.price) <= 0) {
       toast.error("请输入有效的价格");
       return;
@@ -218,14 +228,25 @@ export default function Publish() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description">服务描述</Label>
+                <Label htmlFor="description">
+                  服务描述 <span className="text-red-500">*</span>
+                  <span className="text-sm text-gray-500 ml-2">
+                    (至少20字，当前 {formData.description.length} 字)
+                  </span>
+                </Label>
                 <Textarea
                   id="description"
-                  placeholder="请输入服务描述"
+                  placeholder="请详细描述您的服务内容、特点、适用人群等（至少20字）"
                   rows={6}
                   value={formData.description}
                   onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  className={formData.description.length > 0 && formData.description.length < 20 ? "border-red-500" : ""}
                 />
+                {formData.description.length > 0 && formData.description.length < 20 && (
+                  <p className="text-sm text-red-500">
+                    还需要 {20 - formData.description.length} 个字
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2">

@@ -1,5 +1,5 @@
 import { supabase } from "./supabase";
-import type { Category, SKU, Order, Profile } from "@/types/types";
+import type { Category, SKU, Order, Profile, Conversation, Message, ConversationWithDetails } from "@/types/types";
 
 export const api = {
   // 分类相关
@@ -163,6 +163,144 @@ export const api = {
     const { data, error } = await supabase
       .from("orders")
       .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  // 对话相关
+  async getOrCreateConversation(productId: string, sellerId: string): Promise<Conversation | null> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("未登录");
+
+    // 先查询是否已存在对话
+    const { data: existing, error: queryError } = await supabase
+      .from("conversations")
+      .select("*")
+      .eq("product_id", productId)
+      .eq("buyer_id", user.id)
+      .eq("seller_id", sellerId)
+      .maybeSingle();
+
+    if (queryError) throw queryError;
+    if (existing) return existing;
+
+    // 不存在则创建新对话
+    const { data, error } = await supabase
+      .from("conversations")
+      .insert({
+        product_id: productId,
+        buyer_id: user.id,
+        seller_id: sellerId,
+      })
+      .select()
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async getMyConversations(): Promise<ConversationWithDetails[]> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("未登录");
+
+    const { data, error } = await supabase
+      .from("conversations")
+      .select(`
+        *,
+        product:sku(*),
+        buyer:profiles!conversations_buyer_id_fkey(*),
+        seller:profiles!conversations_seller_id_fkey(*)
+      `)
+      .or(`buyer_id.eq.${user.id},seller_id.eq.${user.id}`)
+      .order("last_message_at", { ascending: false });
+
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  async getConversationById(conversationId: string): Promise<ConversationWithDetails | null> {
+    const { data, error } = await supabase
+      .from("conversations")
+      .select(`
+        *,
+        product:sku(*),
+        buyer:profiles!conversations_buyer_id_fkey(*),
+        seller:profiles!conversations_seller_id_fkey(*)
+      `)
+      .eq("id", conversationId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
+  async getMessages(conversationId: string): Promise<Message[]> {
+    const { data, error } = await supabase
+      .from("messages")
+      .select("*")
+      .eq("conversation_id", conversationId)
+      .order("created_at", { ascending: true });
+
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  async sendMessage(conversationId: string, content: string): Promise<Message | null> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("未登录");
+
+    // 发送消息
+    const { data: message, error: messageError } = await supabase
+      .from("messages")
+      .insert({
+        conversation_id: conversationId,
+        sender_id: user.id,
+        content,
+      })
+      .select()
+      .maybeSingle();
+
+    if (messageError) throw messageError;
+
+    // 更新对话的最后消息
+    const { error: updateError } = await supabase
+      .from("conversations")
+      .update({
+        last_message: content,
+        last_message_at: new Date().toISOString(),
+      })
+      .eq("id", conversationId);
+
+    if (updateError) throw updateError;
+
+    return message;
+  },
+
+  async markMessagesAsRead(conversationId: string): Promise<void> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("未登录");
+
+    const { error } = await supabase
+      .from("messages")
+      .update({ is_read: true })
+      .eq("conversation_id", conversationId)
+      .neq("sender_id", user.id)
+      .eq("is_read", false);
+
+    if (error) throw error;
+  },
+
+  // 获取用户发布的商品
+  async getMyPublishedProducts(): Promise<SKU[]> {
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) throw new Error("未登录");
+
+    const { data, error } = await supabase
+      .from("sku")
+      .select("*")
+      .eq("publisher_id", user.id)
       .order("created_at", { ascending: false });
 
     if (error) throw error;
