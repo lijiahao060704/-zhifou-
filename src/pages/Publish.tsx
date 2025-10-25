@@ -151,6 +151,7 @@ export default function Publish() {
         stock_available: parseInt(formData.stock_available) || 999,
         stock_total: parseInt(formData.stock_available) || 999,
         publisher_id: user.id,
+        created_by: user.id,
         is_featured: true
       });
 

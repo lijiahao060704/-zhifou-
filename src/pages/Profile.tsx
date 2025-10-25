@@ -85,7 +85,16 @@ export default function Profile() {
       setMyProducts(myProducts.filter(p => p.id !== productId));
     } catch (error) {
       console.error("删除商品失败:", error);
-      toast.error("删除商品失败，请重试");
+      const errorMessage = error instanceof Error ? error.message : "删除商品失败";
+      
+      // 提供更友好的错误提示
+      if (errorMessage.includes("permission") || errorMessage.includes("policy")) {
+        toast.error("没有权限删除该商品，请确认您是商品的发布者");
+      } else if (errorMessage.includes("foreign key") || errorMessage.includes("constraint")) {
+        toast.error("该商品已有订单，无法删除");
+      } else {
+        toast.error(`删除失败：${errorMessage}`);
+      }
     } finally {
       setDeleting(null);
     }
