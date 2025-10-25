@@ -37,7 +37,8 @@ export default function Profile() {
     age: "",
     expertise: "",
     certificates: "",
-    experience: ""
+    experience: "",
+    identity_verification: ""
   });
 
   useEffect(() => {
@@ -61,7 +62,8 @@ export default function Profile() {
           age: profileData.age?.toString() || "",
           expertise: profileData.expertise || "",
           certificates: profileData.certificates || "",
-          experience: profileData.experience || ""
+          experience: profileData.experience || "",
+          identity_verification: profileData.identity_verification || ""
         });
       }
     } catch (error) {
@@ -104,7 +106,8 @@ export default function Profile() {
         age: age,
         expertise: formData.expertise || null,
         certificates: formData.certificates || null,
-        experience: formData.experience || null
+        experience: formData.experience || null,
+        identity_verification: formData.identity_verification || null
       };
       
       const updatedProfile = await api.updateProfile(user.id, updates);
@@ -240,6 +243,17 @@ export default function Profile() {
                     value={formData.experience}
                     onChange={(e) => setFormData({ ...formData, experience: e.target.value })}
                     rows={4}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="identity_verification">身份认证</Label>
+                  <Textarea
+                    id="identity_verification"
+                    placeholder="请填写您的身份认证信息，例如：身份证号、护照号等"
+                    value={formData.identity_verification}
+                    onChange={(e) => setFormData({ ...formData, identity_verification: e.target.value })}
+                    rows={3}
                   />
                 </div>
 

@@ -15,6 +15,7 @@ export interface Profile {
   expertise: string | null;
   certificates: string | null;
   experience: string | null;
+  identity_verification: string | null;
   created_at: string;
 }
 

@@ -6,7 +6,7 @@ import type { SKU, Profile } from "@/types/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Loader2, ShoppingCart, MessageCircle, User, Star, GraduationCap, Calendar, Award, Briefcase, FileText } from "lucide-react";
+import { Loader2, ShoppingCart, MessageCircle, User, Star, GraduationCap, Calendar, Award, Briefcase, FileText, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "miaoda-auth-react";
 
@@ -367,6 +367,17 @@ export default function ProductDetail() {
                             工作经历
                           </h3>
                           <p className="text-base text-gray-900 whitespace-pre-wrap">{publisher.experience}</p>
+                        </div>
+                      )}
+
+                      {/* 身份认证 */}
+                      {publisher.identity_verification && (
+                        <div className="space-y-2">
+                          <h3 className="text-sm font-semibold text-gray-700 border-b pb-2 flex items-center gap-2">
+                            <ShieldCheck className="h-4 w-4" />
+                            身份认证
+                          </h3>
+                          <p className="text-base text-gray-900 whitespace-pre-wrap">{publisher.identity_verification}</p>
                         </div>
                       )}
 
