@@ -34,6 +34,7 @@ export default function Profile() {
   
   // 个人资料表单状态
   const [formData, setFormData] = useState({
+    nickname: "",
     education: "",
     age: "",
     expertise: "",
@@ -59,6 +60,7 @@ export default function Profile() {
       // 初始化表单数据
       if (profileData) {
         setFormData({
+          nickname: profileData.nickname || "",
           education: profileData.education || "",
           age: profileData.age?.toString() || "",
           expertise: profileData.expertise || "",
@@ -103,6 +105,7 @@ export default function Profile() {
       }
       
       const updates = {
+        nickname: formData.nickname || null,
         education: formData.education || null,
         age: age,
         expertise: formData.expertise || null,
@@ -354,6 +357,16 @@ export default function Profile() {
                 <CardTitle>编辑个人资料</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="nickname">昵称</Label>
+                  <Input
+                    id="nickname"
+                    placeholder="请输入您的昵称"
+                    value={formData.nickname}
+                    onChange={(e) => setFormData({ ...formData, nickname: e.target.value })}
+                  />
+                </div>
+
                 <div className="space-y-2">
                   <Label htmlFor="education">学历</Label>
                   <Input
