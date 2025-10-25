@@ -105,6 +105,12 @@ export default function Publish() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!user?.id) {
+      toast.error("用户信息获取失败，请重新登录");
+      navigate("/login");
+      return;
+    }
+
     if (!formData.name.trim()) {
       toast.error("请输入服务名称");
       return;
@@ -134,7 +140,7 @@ export default function Publish() {
         image_url: formData.image_url.trim() || null,
         stock_available: parseInt(formData.stock_available) || 999,
         stock_total: parseInt(formData.stock_available) || 999,
-        publisher_id: user?.id,
+        publisher_id: user.id,
         is_featured: false
       });
 
@@ -142,7 +148,8 @@ export default function Publish() {
       navigate("/products");
     } catch (error) {
       console.error("发布失败:", error);
-      toast.error("发布失败，请重试");
+      const errorMessage = error instanceof Error ? error.message : "发布失败，请重试";
+      toast.error(errorMessage);
     } finally {
       setSubmitting(false);
     }
