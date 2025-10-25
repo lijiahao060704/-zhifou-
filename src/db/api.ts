@@ -305,4 +305,55 @@ export const api = {
     if (error) throw error;
     return Array.isArray(data) ? data : [];
   },
+
+  // 身份认证文件上传
+  async uploadIdentityVerificationFile(userId: string, file: File): Promise<string> {
+    // 验证文件名不包含中文字符
+    const chineseRegex = /[\u4e00-\u9fa5]/;
+    if (chineseRegex.test(file.name)) {
+      throw new Error("文件名不能包含中文字符，请重命名后再上传");
+    }
+
+    // 验证文件大小（1MB = 1048576 bytes）
+    if (file.size > 1048576) {
+      throw new Error("文件大小不能超过 1MB");
+    }
+
+    // 生成唯一文件名
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${userId}/${Date.now()}.${fileExt}`;
+
+    // 上传文件
+    const { error: uploadError } = await supabase.storage
+      .from("app-72yuxjhsd2wx_identity_verification")
+      .upload(fileName, file, {
+        cacheControl: "3600",
+        upsert: false
+      });
+
+    if (uploadError) throw uploadError;
+
+    // 获取公开URL
+    const { data: { publicUrl } } = supabase.storage
+      .from("app-72yuxjhsd2wx_identity_verification")
+      .getPublicUrl(fileName);
+
+    return publicUrl;
+  },
+
+  // 删除身份认证文件
+  async deleteIdentityVerificationFile(fileUrl: string): Promise<void> {
+    // 从URL中提取文件路径
+    const urlParts = fileUrl.split('/');
+    const bucketIndex = urlParts.findIndex(part => part === 'app-72yuxjhsd2wx_identity_verification');
+    if (bucketIndex === -1) throw new Error("无效的文件URL");
+    
+    const filePath = urlParts.slice(bucketIndex + 1).join('/');
+
+    const { error } = await supabase.storage
+      .from("app-72yuxjhsd2wx_identity_verification")
+      .remove([filePath]);
+
+    if (error) throw error;
+  },
 };

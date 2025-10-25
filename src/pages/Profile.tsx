@@ -19,7 +19,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Package, MessageCircle, ShoppingBag, Loader2, Plus, Trash2, User, Star, Save, ShieldCheck } from "lucide-react";
+import { Package, MessageCircle, ShoppingBag, Loader2, Plus, Trash2, User, Star, Save, ShieldCheck, Upload, X, FileText } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "miaoda-auth-react";
 
@@ -30,6 +30,7 @@ export default function Profile() {
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
   
   // 个人资料表单状态
   const [formData, setFormData] = useState({
@@ -121,6 +122,71 @@ export default function Profile() {
     }
   };
 
+  // 处理身份认证文件上传
+  const handleIdentityFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file || !user) return;
+
+    try {
+      setUploading(true);
+
+      // 上传文件并获取URL
+      const fileUrl = await api.uploadIdentityVerificationFile(user.id, file);
+
+      // 如果已有旧文件，先删除
+      if (profile?.identity_verification) {
+        try {
+          await api.deleteIdentityVerificationFile(profile.identity_verification);
+        } catch (error) {
+          console.error("删除旧文件失败:", error);
+        }
+      }
+
+      // 更新数据库中的文件URL
+      const updatedProfile = await api.updateProfile(user.id, {
+        identity_verification: fileUrl
+      });
+
+      setProfile(updatedProfile);
+      setFormData({ ...formData, identity_verification: fileUrl });
+      toast.success("身份认证文件上传成功");
+    } catch (error: unknown) {
+      console.error("上传文件失败:", error);
+      const errorMessage = error instanceof Error ? error.message : "上传文件失败，请重试";
+      toast.error(errorMessage);
+    } finally {
+      setUploading(false);
+      // 清空input，允许重新上传同一文件
+      event.target.value = "";
+    }
+  };
+
+  // 删除身份认证文件
+  const handleDeleteIdentityFile = async () => {
+    if (!user || !profile?.identity_verification) return;
+
+    try {
+      setUploading(true);
+
+      // 删除存储中的文件
+      await api.deleteIdentityVerificationFile(profile.identity_verification);
+
+      // 更新数据库
+      const updatedProfile = await api.updateProfile(user.id, {
+        identity_verification: null
+      });
+
+      setProfile(updatedProfile);
+      setFormData({ ...formData, identity_verification: "" });
+      toast.success("身份认证文件已删除");
+    } catch (error) {
+      console.error("删除文件失败:", error);
+      toast.error("删除文件失败，请重试");
+    } finally {
+      setUploading(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
@@ -196,38 +262,88 @@ export default function Profile() {
                 <div className="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-lg border border-blue-200">
                   <div className="space-y-4">
                     <div>
-                      <Label htmlFor="identity_verification" className="text-base font-medium text-gray-700">
-                        认证信息
+                      <Label className="text-base font-medium text-gray-700">
+                        认证文件
                       </Label>
                       <p className="text-sm text-gray-500 mt-1 mb-3">
-                        请填写您的身份认证信息，例如：身份证号、护照号等（此信息将在商品详情页展示给其他用户）
+                        请上传身份证、护照等证件照片（支持 JPG、PNG、WEBP、PDF 格式，文件大小不超过 1MB，文件名不能包含中文字符）
                       </p>
-                      <Textarea
-                        id="identity_verification"
-                        placeholder="请填写您的身份认证信息"
-                        value={formData.identity_verification}
-                        onChange={(e) => setFormData({ ...formData, identity_verification: e.target.value })}
-                        rows={3}
-                        className="bg-white"
-                      />
-                    </div>
-                    <Button 
-                      onClick={handleSaveProfile} 
-                      disabled={saving}
-                      className="w-full"
-                    >
-                      {saving ? (
-                        <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          保存中...
-                        </>
+                      
+                      {profile?.identity_verification ? (
+                        <div className="space-y-3">
+                          {/* 显示已上传的文件 */}
+                          <div className="bg-white p-4 rounded-lg border border-gray-200">
+                            {profile.identity_verification.match(/\.(jpg|jpeg|png|webp)$/i) ? (
+                              <img 
+                                src={profile.identity_verification} 
+                                alt="身份认证文件" 
+                                className="max-w-full h-auto rounded-lg"
+                              />
+                            ) : (
+                              <div className="flex items-center gap-3 text-gray-700">
+                                <FileText className="h-8 w-8" />
+                                <span className="text-sm">已上传认证文件</span>
+                              </div>
+                            )}
+                          </div>
+                          
+                          {/* 删除按钮 */}
+                          <Button 
+                            onClick={handleDeleteIdentityFile}
+                            disabled={uploading}
+                            variant="destructive"
+                            className="w-full"
+                          >
+                            {uploading ? (
+                              <>
+                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                删除中...
+                              </>
+                            ) : (
+                              <>
+                                <X className="mr-2 h-4 w-4" />
+                                删除认证文件
+                              </>
+                            )}
+                          </Button>
+                        </div>
                       ) : (
-                        <>
-                          <Save className="mr-2 h-4 w-4" />
-                          保存认证信息
-                        </>
+                        <div className="space-y-3">
+                          {/* 文件上传区域 */}
+                          <div className="relative">
+                            <input
+                              type="file"
+                              id="identity-file-upload"
+                              accept="image/jpeg,image/jpg,image/png,image/webp,application/pdf"
+                              onChange={handleIdentityFileUpload}
+                              disabled={uploading}
+                              className="hidden"
+                            />
+                            <label
+                              htmlFor="identity-file-upload"
+                              className={`flex flex-col items-center justify-center w-full h-32 border-2 border-dashed rounded-lg cursor-pointer transition-colors ${
+                                uploading 
+                                  ? "border-gray-300 bg-gray-50 cursor-not-allowed" 
+                                  : "border-blue-300 bg-white hover:bg-blue-50"
+                              }`}
+                            >
+                              {uploading ? (
+                                <>
+                                  <Loader2 className="h-8 w-8 text-blue-500 animate-spin mb-2" />
+                                  <span className="text-sm text-gray-500">上传中...</span>
+                                </>
+                              ) : (
+                                <>
+                                  <Upload className="h-8 w-8 text-blue-500 mb-2" />
+                                  <span className="text-sm text-gray-700 font-medium">点击上传认证文件</span>
+                                  <span className="text-xs text-gray-500 mt-1">支持 JPG、PNG、WEBP、PDF</span>
+                                </>
+                              )}
+                            </label>
+                          </div>
+                        </div>
                       )}
-                    </Button>
+                    </div>
                   </div>
                 </div>
               </CardContent>
