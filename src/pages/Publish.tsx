@@ -217,12 +217,24 @@ export default function Publish() {
                 <Label htmlFor="price">价格（元）*</Label>
                 <Input
                   id="price"
-                  type="number"
-                  step="0.01"
-                  min="0.01"
+                  type="text"
                   placeholder="请输入价格"
                   value={formData.price}
-                  onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                  onChange={(e) => {
+                    const value = e.target.value;
+                    // 只允许输入数字和小数点
+                    if (value === '' || /^\d*\.?\d*$/.test(value)) {
+                      setFormData({ ...formData, price: value });
+                    }
+                  }}
+                  onBlur={(e) => {
+                    // 失去焦点时格式化为两位小数
+                    const value = e.target.value;
+                    if (value && !isNaN(parseFloat(value))) {
+                      const formatted = parseFloat(value).toFixed(2);
+                      setFormData({ ...formData, price: formatted });
+                    }
+                  }}
                   required
                 />
               </div>
