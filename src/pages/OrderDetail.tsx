@@ -4,26 +4,25 @@ import { api } from "@/db/api";
 import type { Order } from "@/types/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
+import { Loader2, CheckCircle2, Clock } from "lucide-react";
 import { toast } from "sonner";
-import QRCode from "qrcode";
+import QRCodeDataUrl from "@/components/ui/qrcodedataurl";
 
 export default function OrderDetail() {
   const { orderNo } = useParams<{ orderNo: string }>();
   const navigate = useNavigate();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
-  const [qrCodeUrl, setQrCodeUrl] = useState("");
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     loadOrder();
+    // 每5秒刷新一次订单状态
+    const interval = setInterval(() => {
+      refreshOrderStatus();
+    }, 5000);
+    return () => clearInterval(interval);
   }, [orderNo]);
-
-  useEffect(() => {
-    if (order?.wechat_pay_url) {
-      generateQRCode(order.wechat_pay_url);
-    }
-  }, [order]);
 
   const loadOrder = async () => {
     try {
@@ -39,15 +38,19 @@ export default function OrderDetail() {
     }
   };
 
-  const generateQRCode = async (url: string) => {
+  const refreshOrderStatus = async () => {
     try {
-      const qr = await QRCode.toDataURL(url, {
-        width: 300,
-        margin: 2
-      });
-      setQrCodeUrl(qr);
+      setRefreshing(true);
+      if (!orderNo) return;
+      const data = await api.getOrderByOrderNo(orderNo);
+      setOrder(data);
+      if (data?.status === 'paid') {
+        toast.success("支付成功！");
+      }
     } catch (error) {
-      console.error("生成二维码失败:", error);
+      console.error("刷新订单状态失败:", error);
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -158,19 +161,24 @@ export default function OrderDetail() {
               <div className="border-t pt-6">
                 <h3 className="font-semibold text-gray-700 mb-4 text-center">微信扫码支付</h3>
                 <div className="flex flex-col items-center">
-                  {qrCodeUrl ? (
-                    <img src={qrCodeUrl} alt="支付二维码" className="w-64 h-64" />
-                  ) : (
-                    <div className="w-64 h-64 flex items-center justify-center bg-gray-100 rounded">
-                      <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
-                    </div>
-                  )}
+                  <div className="bg-white p-6 rounded-lg shadow-lg">
+                    <QRCodeDataUrl
+                      text={order.wechat_pay_url}
+                      width={280}
+                    />
+                  </div>
                   <p className="text-sm text-gray-500 mt-4 text-center">
                     请使用微信扫描二维码完成支付
                   </p>
                   <p className="text-xs text-gray-400 mt-2">
                     订单将在30分钟后自动取消
                   </p>
+                  {refreshing && (
+                    <p className="text-xs text-blue-500 mt-2 flex items-center gap-1">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      正在刷新订单状态...
+                    </p>
+                  )}
                 </div>
               </div>
             )}
