@@ -151,7 +151,7 @@ export default function Publish() {
         stock_available: parseInt(formData.stock_available) || 999,
         stock_total: parseInt(formData.stock_available) || 999,
         publisher_id: user.id,
-        is_featured: false
+        is_featured: true
       });
 
       toast.success("发布成功！");
