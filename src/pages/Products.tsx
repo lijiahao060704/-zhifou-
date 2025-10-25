@@ -90,7 +90,7 @@ export default function Products() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {products.map((product) => (
-              <Card key={product.id} className="hover:shadow-xl transition-shadow duration-300">
+              <Card key={product.id} className="hover:shadow-xl transition-shadow duration-300 flex flex-col h-full">
                 <CardHeader className="p-0">
                   <div className="aspect-video w-full overflow-hidden rounded-t-lg">
                     <img
@@ -100,9 +100,9 @@ export default function Products() {
                     />
                   </div>
                 </CardHeader>
-                <CardContent className="p-4">
+                <CardContent className="p-4 flex-1 flex flex-col">
                   <CardTitle className="text-lg mb-2 line-clamp-1">{product.name}</CardTitle>
-                  <CardDescription className="line-clamp-2 mb-3">
+                  <CardDescription className="line-clamp-2 mb-3 flex-1">
                     {product.description || '暂无描述'}
                   </CardDescription>
                   <div className="text-2xl font-bold text-blue-600">
